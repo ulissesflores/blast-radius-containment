@@ -12,7 +12,7 @@ of network granularity and detection speed.
 Let `N` be the number of hosts partitioned into `S` equal segments of size
 `m = N/S`. State is the per-segment infected count `I_s` (vectorized over
 `trials` Monte Carlo replicates). The seed of the outbreak is one infected host
-in segment 0 (the foothold on the exposed Citrix portal).
+in segment 0 (an assumed initial foothold).
 
 At each **epoch** (a dimensionless propagation round), a susceptible host in
 segment `s` is compromised with probability
@@ -25,7 +25,10 @@ new_infected_s ~ Binomial(susceptible_s, P(compromise))
 ```
 
 where
-- `deg` — lateral move attempts per infected host per epoch (credential reuse),
+- `deg` — lateral move attempts per infected host per epoch (credential reuse). It scales the
+  contact intensity; it is not a hard budget of `deg` contacts: each segment draws its
+  compromises independently from the mean-field probability, so one infected host can compromise
+  more than `deg` hosts in one epoch (about 3% of 40,000 one-epoch runs exceeded 6),
 - `p` — probability a *reached* host is compromised (high under valid credentials),
 - `cross` — share of attempts aimed outside the host's own segment,
 - `f` — fraction of boundary-crossing attempts permitted (default-deny east-west).
@@ -50,37 +53,42 @@ function simulate(S, D, trials, seed):
     return rowsum(I) / N            # blast radius per replicate
 ```
 
+Segment sizes are `m = N // S`. When `S` does not divide `N` (32 and 64 segments of 1,200
+hosts) the remainder hosts are not simulated and the blast radius is still divided by `N`.
+
 ## Why "epoch" is dimensionless
 
 An epoch is one synchronous round of lateral-movement attempts, **not** a
 calendar day. The slow/fast detection windows are reported as a **ratio**
-(fast = 3× faster). The qualitative conclusion (defense in depth collapses the
-blast radius) is shown to be invariant to the parameters in the sensitivity
-analysis, so it does not depend on any epoch→time calibration.
+(fast = 3× faster). The windows 9 and 3 are assumptions: nothing in the model detects or
+responds, it simply stops the spread after `D` epochs. Results depend strongly on `D`
+([`findings.md`](findings.md)); no epoch→time calibration is claimed.
 
-## Parameters (illustrative defaults) and grounding
+## Parameters (assumed values)
+
+None of these values is calibrated to data or to any incident; the references ground the
+architecture (default-deny east-west, credential reuse), not the numbers.
 
 | Symbol | Default | Rationale |
 |---|---|---|
-| `N` | 1200 | mirrors the immersion-scenario fleet (1,200 servers) |
-| `deg` | 6 | bounded lateral reach per host per epoch (credential reuse) |
-| `p` | 0.5 | high compromise-on-reach: valid stolen credentials (Anderson, 2020) |
-| `cross` | 0.5 | half of attempts aim outside the home segment |
-| `f` | 0.05 | few east-west crossings permitted under default-deny (NIST SP 800-207) |
-| `D_slow` | 9 | slow detection window (victim-like) |
-| `D_fast` | 3 | behavioral EDR/XDR — 3× faster detection |
+| `N` | 1200 | assumed fleet size |
+| `deg` | 6 | assumed lateral contact intensity per host per epoch |
+| `p` | 0.5 | assumed high compromise-on-reach (valid credentials make lateral movement look legitimate; Anderson, 2020) |
+| `cross` | 0.5 | assumed: half of attempts aim outside the home segment (only the product `cross·f` matters: 0.5·0.05 and 0.25·0.10 give the same dynamics) |
+| `f` | 0.05 | assumed small share of east-west crossings permitted under default-deny (the principle is in NIST SP 800-207; the value is not) |
+| `D_slow` | 9 | assumed long containment window |
+| `D_fast` | 3 | assumed window three times shorter |
 
 ## Experiments
 
 1. **Main scenarios** (400k replicates): flat+slow, micro(16)+slow, micro(16)+fast; means with 95% CIs.
 2. **Segment sweep** (100k): blast radius vs `S ∈ {1,2,4,8,16,32,64}` at `D_slow`.
 3. **Detection heatmap** (40k/cell): blast radius over `S × D`.
-4. **Sensitivity** (100k/cell): perturb `deg, p, f`; assert the ordering flat ≥ micro-slow ≥ micro-fast in every cell.
-5. **Security×performance frontier**: blast radius vs expected east-west PDP/PEP latency `(1 - 1/S)·δ`.
+4. **Sensitivity** (100k/cell): perturb `deg, p, f` one at a time; the ordering flat ≥ micro-slow ≥ micro-fast holds in every cell, while the magnitudes vary widely.
+5. **Security×performance curve** (illustrative): blast radius vs the algebraic east-west PDP/PEP latency `(1 - 1/S)·δ`.
 
 ## Limitations
 
-Mean-field at segment level (no explicit host graph); homogeneous segment sizes;
-no second-order effects (e.g., heterogeneous connectivity). The robustness of the
-conclusion comes from its structure — containment depends jointly on segmentation
-granularity and detection speed — not from precise parameter values.
+Mean-field at segment level (no explicit host graph); homogeneous segment sizes; no detector,
+response delay or isolation failure; no heterogeneous connectivity. The results are
+conditional on assumed parameters and show how the model behaves, not how any real network would.

@@ -6,5 +6,10 @@ the Apache License, Version 2.0 (LICENSE, LICENSES/Apache-2.0.txt).
 Documentation, figures and the numeric results under output/ are licensed under
 Creative Commons Attribution 4.0 International (LICENSES/CC-BY-4.0.txt).
 
+The Codex Hash Research Laboratory mark (assets/brand/lab-lockup-light.png, the
+laboratory's original file, and assets/brand/lab-lockup-dark.png, the same shape
+recoloured for dark backgrounds): all rights reserved; outside both licences above.
+
 The model reads no input data and no third-party material is
-redistributed here.
+redistributed here, except that docs/community/ and CODE_OF_CONDUCT.md carry the
+Contributor Covenant 2.1 (CC BY 4.0, https://www.contributor-covenant.org).
