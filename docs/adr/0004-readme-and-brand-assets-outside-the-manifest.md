@@ -45,7 +45,7 @@ outside it.
   The comments still say "bounded fan-out", name the Citrix portal and an "immersion scenario", and use
   "victim-like"; the equations give an intensity, not a budget, so one host can compromise more than `deg` hosts.
 - `blast_radius.py` and `output/results.json`: the heatmap seeds `MASTER_SEED + 7 * s + d` coincide for (1, 9) and
-  (2, 2); the segment sweep and the frontier inherit the omitted hosts.
+  (2, 2).
 - `run_all.py` and `output/raw_replicas.jsonl`: the file is three aggregated records, not replicates; rename it or
   publish exact frequencies with parameters and seeds. The figure file names are in Portuguese.
 - `make_provenance.py`: the `if exists()` filters let a missing declared input pass silently; no external anchor

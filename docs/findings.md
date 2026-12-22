@@ -66,5 +66,4 @@ perturbations and changes of the window ratio were not run.
 The expected per-call east-west latency `(1 - 1/S)·δ`, with δ = 0.8 ms, is algebraic: it
 rises from 0 to 0.7875 ms as the segments go from 1 to 64. It is plotted next to the blast
 radius for illustration. It does not identify an optimal architecture: between 16 and 32 segments the sweep gains
-31.3 points for 0.025 ms more, and between 32 and 64 it gains 23.4 points for 0.0125 ms more, and the
-last two points are affected by the host omission of section 4.
+29.9 points for 0.025 ms more, and between 32 and 64 it gains 22.8 points for 0.0125 ms more.
