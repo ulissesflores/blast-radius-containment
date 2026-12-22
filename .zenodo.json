@@ -1,7 +1,7 @@
 {
   "title": "Blast-Radius Containment: a reproducible Monte Carlo model of ransomware lateral propagation under Zero Trust microsegmentation",
   "upload_type": "software",
-  "description": "Standalone, deterministic Monte Carlo model quantifying the blast radius of ransomware lateral propagation and its containment by Zero Trust microsegmentation (default-deny east-west) plus behavioral detection. Motivated by the 2024 Change Healthcare ransomware incident. Deterministic (fixed seeds) with a SHA-256 chain-of-truth and a self-contained Colab replication notebook.",
+  "description": "Standalone, deterministic Monte Carlo model quantifying the blast radius of ransomware lateral propagation and its containment by Zero Trust microsegmentation (default-deny east-west) plus behavioral detection. Illustrative model with assumed parameters, motivated by public reporting on the 2024 Change Healthcare ransomware attack; it does not reconstruct that incident. Deterministic (fixed seeds) with a SHA-256 content manifest of the source and the numeric results, and a Colab notebook that re-runs the headline cells.",
   "version": "1.0.0",
   "language": "eng",
   "license": "Apache-2.0",

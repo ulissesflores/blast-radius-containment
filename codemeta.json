@@ -6,7 +6,7 @@
   "version": "1.0.0",
   "dateModified": "2026-06-19",
   "programmingLanguage": "Python",
-  "runtimePlatform": "Python 3.9+",
+  "runtimePlatform": "Python 3.11+",
   "license": "https://spdx.org/licenses/Apache-2.0",
   "keywords": ["ransomware", "blast radius", "zero trust", "microsegmentation",
                "lateral movement", "Monte Carlo", "reproducibility"],

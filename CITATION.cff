@@ -3,10 +3,11 @@ message: "If you use this software, please cite it as below."
 title: "Blast-Radius Containment: a reproducible Monte Carlo model of ransomware lateral propagation under Zero Trust microsegmentation"
 abstract: >-
   A standalone, deterministic Monte Carlo model that quantifies the blast radius
-  (fraction of hosts encrypted) of ransomware lateral propagation, and how Zero
+  (fraction of hosts compromised) of ransomware lateral propagation, and how Zero
   Trust microsegmentation (default-deny east-west) combined with behavioral
-  detection (shorter detection window) contains it. Motivated by the 2024
-  Change Healthcare ransomware incident.
+  detection (shorter detection window) contains it. Illustrative model with
+  assumed parameters, motivated by public reporting on the 2024 Change Healthcare
+  ransomware attack; it does not reconstruct that incident.
 type: software
 version: "1.0.0"
 date-released: "2026-06-20"
