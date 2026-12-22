@@ -25,12 +25,12 @@
   "informational": {
     "note": "environment, git_commit and figure hashes vary by machine/toolchain and are excluded from chain_hash to keep the guarantee machine-independent.",
     "environment": {
-      "python": "3.14.5",
-      "numpy": "2.4.6",
-      "matplotlib": "3.10.9",
-      "platform": "macOS-26.6-arm64-arm-64bit-Mach-O"
+      "python": "3.15.3",
+      "numpy": "n/a",
+      "matplotlib": "n/a",
+      "platform": "macOS-26.7.5-arm64-arm-64bit-Mach-O"
     },
-    "git_commit": "ca43782283a11b83375f9504db775c4bae146411",
+    "git_commit": "5f2a752cfa3039fd77029cbaad0fcd43c191ef8f",
     "figures_sha256": {
       "fig1_blast_distribuicao.png": "5dbdb76a4cbfbf21041af656e0e05c948cf646417f325af9a2ea1e432abbfc60",
       "fig2_blast_vs_segmentos.png": "98161032d48dbc4805283053fd95decb2df6ff1e885fc5a1f7e938f61c3e0868",
