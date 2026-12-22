@@ -7,7 +7,7 @@ name = "blast-radius-containment"
 version = "1.0.0"
 description = "Monte Carlo model of ransomware lateral propagation and its containment by Zero Trust microsegmentation and behavioral detection."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 license = { text = "Apache-2.0" }
 authors = [{ name = "Carlos Ulisses Flores" }]
 keywords = ["ransomware", "blast-radius", "zero-trust", "microsegmentation",
@@ -21,5 +21,5 @@ test = ["pytest>=7.0"]
 py-modules = ["blast_radius"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "assets/brand"]
 addopts = "-q"
