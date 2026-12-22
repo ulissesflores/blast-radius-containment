@@ -180,7 +180,8 @@ nove righe dell'analisi di sensibilità a un fattore alla volta (sei perturbazio
 **Limiti noti che richiedono una nuova versione** (il manifesto sigilla il codice sorgente e i risultati, si veda
 [ADR 4](docs/adr/0004-readme-and-brand-assets-outside-the-manifest.md)):
 
-- Corretto in questa versione: le dimensioni dei segmenti sono ora bilanciate (differiscono al massimo di un host e sommano 1.200). La versione 1.0.0 usava `1200 // S`, che simulava 1.184 e 1.152 host con 32 e 64 segmenti e limitava quelle due medie dello sweep a 98,67% e 96%; i valori pubblicati erano 39,0% e 15,6%, quelli corretti sono 40,4% e 17,6%. Le celle principali (1 e 16 segmenti) sono identiche bit per bit nelle due versioni.
+- Corretto in questa versione: le dimensioni dei segmenti sono ora bilanciate (differiscono al massimo di un host e sommano 1.200). La versione 1.0.0 usava `1200 // S`, che simulava 1.184 e 1.152 host con 32 e 64 segmenti e limitava quelle due medie dello sweep a 98,67% e 96%; i valori pubblicati erano 39,0% e 15,6%, quelli corretti sono 40,4% e 17,6%. Le celle principali (1 e 16 segmenti) sono identiche bit per bit nelle due versioni. La versione pubblicata 1.0.0 contiene questo errore; vedi [ERRATA.md](ERRATA.md).
+- Dimensioni dei segmenti diseguali (quando il numero di segmenti non divide 1.200): la pressione tra segmenti divide per il complemento del segmento di destinazione, mentre una scelta uniforme tra gli host fuori dal segmento di origine userebbe la dimensione del segmento di origine; la differenza è al massimo un host per segmento. Il focolaio parte dal segmento 0, più grande di un host quando c'è resto.
 - `raw_replicas.jsonl` contiene tre record aggregati (riepilogo e istogramma a 50 classi), non le
   repliche grezze.
 - I sette test di `tests/` verificano determinismo, limiti e monotonia, non le medie pubblicate.
