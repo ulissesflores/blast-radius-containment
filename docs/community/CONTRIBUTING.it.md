@@ -29,7 +29,7 @@ ruff check --select F .
 
 ## Regole
 
-1. **Ogni numero pubblicato è verificato da un test.** Se un numero cambia, cambia il test e spiega il motivo nella pull request.
+1. **Ogni numero pubblicato è verificato da un test.** Se un numero cambia, cambia il test e spiega il motivo nella pull request. Una funzionalità nuova (uno script, un controllo, un'analisi) arriva con un test in `tests/`, aggiunto nella stessa pull request; la CI esegue la suite a ogni pull request.
 2. **Non modificare mai un file congelato.** Congelati: `blast_radius.py`, `run_all.py`, `make_provenance.py`, `tests/test_blast_radius.py`, `output/`. Pubblica ogni correzione in un'errata corrige datata o in una nuova versione, senza modificare l'originale.
 3. **Controlla il sigillo prima e dopo la tua modifica** con `python run_all.py && python make_provenance.py` (la riga `chain_hash` di `output/hash-chain.md` non deve cambiare). File sotto il sigillo: 6, registrati in `output/provenance.json`. Sotto il sigillo: `blast_radius.py`, `run_all.py`, `make_provenance.py`, `tests/test_blast_radius.py`. Congelati solo da questa regola, quindi una modifica lì non farebbe fallire il controllo: `output/` (file sigillati: 2 su 9); `.github/` e i file della comunità ne restano fuori; se un file sigillato deve cambiare, dillo nella pull request, perché richiede un nuovo sigillo e una nuova versione.
 4. **Nessun dato privato.** Nessun percorso personale, token o indirizzo e-mail privato; l'unica eccezione sono i metadati pubblici dell'autore.
