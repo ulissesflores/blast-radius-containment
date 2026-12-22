@@ -1,0 +1,10 @@
+Copyright 2026 Carlos Ulisses Flores (Codex Hash Ltda.)
+
+Code (blast_radius.py, run_all.py, make_provenance.py, tests/) is licensed under
+the Apache License, Version 2.0 (LICENSE, LICENSES/Apache-2.0.txt).
+
+Documentation, figures and the numeric results under output/ are licensed under
+Creative Commons Attribution 4.0 International (LICENSES/CC-BY-4.0.txt).
+
+The model reads no input data and no third-party material is
+redistributed here.

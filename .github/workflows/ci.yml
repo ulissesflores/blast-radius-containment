@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2026 Carlos Ulisses Flores (Codex Hash Ltda.)
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: verify (python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+      - run: python run_all.py
+      - run: python make_provenance.py
+      - name: The sealed chain_hash and the results are unchanged
+        run: |
+          # make_provenance.py rewrites the seal files; only the machine-dependent "Informational" part may differ.
+          if git diff -U0 -- output/hash-chain.md | grep -E '^[-+].*chain_hash'; then
+            echo "chain_hash differs from the sealed one"; exit 1
+          fi
+          git diff --exit-code -- output/results.json output/raw_replicas.jsonl
+
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: pip install ruff==0.16.10
+      # Pyflakes rules only (undefined names, unused imports): the sealed source files are not reformatted.
+      - run: ruff check --select F .
