@@ -26,7 +26,7 @@ ruff check --select F .
 
 1. **Every published number is asserted by a test.** If a number changes, change the test and say why in the pull request.
 2. **Never edit a frozen file.** Frozen: `blast_radius.py`, `run_all.py`, `make_provenance.py`, `tests/test_blast_radius.py`, `output/`. A correction goes in a dated erratum or a new version, never in place.
-3. **Check the seal before and after your change** with `python run_all.py && python make_provenance.py` (the `chain_hash` line of `output/hash-chain.md` must not change). The files listed as frozen are under the seal; `.github/` and the community files are outside it; if a sealed file must change, say so in the pull request, because it needs a new seal and a new version.
+3. **Check the seal before and after your change** with `python run_all.py && python make_provenance.py` (the `chain_hash` line of `output/hash-chain.md` must not change). Files under the seal: 6, recorded in `output/provenance.json`. Under the seal: `blast_radius.py`, `run_all.py`, `make_provenance.py`, `tests/test_blast_radius.py`. Frozen by this rule only, so a change there would not make the check fail: `output/` (files sealed: 2 of 9); `.github/` and the community files are outside it; if a sealed file must change, say so in the pull request, because it needs a new seal and a new version.
 4. **No private data.** No personal paths, tokens or private e-mail addresses; the author's public metadata is the only exception.
 5. **Decisions go in an ADR** (`docs/adr/`), numbered and dated, never rewritten.
 

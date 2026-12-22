@@ -31,7 +31,7 @@ ruff check --select F .
 
 1. **Todo número publicado é verificado por um teste.** Se um número mudar, mude o teste e explique o motivo no pull request.
 2. **Nunca edite um arquivo congelado.** Congelados: `blast_radius.py`, `run_all.py`, `make_provenance.py`, `tests/test_blast_radius.py`, `output/`. Publique qualquer correção em uma errata datada ou em uma nova versão, sem alterar o original.
-3. **Confira o selo antes e depois da sua mudança** com `python run_all.py && python make_provenance.py` (a linha `chain_hash` de `output/hash-chain.md` não pode mudar). Os arquivos listados como congelados estão sob o selo; `.github/` e os arquivos da comunidade ficam fora dele; se um arquivo selado precisar mudar, diga isso no pull request, pois isso exige um selo novo e uma versão nova.
+3. **Confira o selo antes e depois da sua mudança** com `python run_all.py && python make_provenance.py` (a linha `chain_hash` de `output/hash-chain.md` não pode mudar). Arquivos sob o selo: 6, registrados em `output/provenance.json`. Sob o selo: `blast_radius.py`, `run_all.py`, `make_provenance.py`, `tests/test_blast_radius.py`. Congelados só por esta regra, então uma alteração ali não faria a verificação falhar: `output/` (arquivos selados: 2 de 9); `.github/` e os arquivos da comunidade ficam fora dele; se um arquivo selado precisar mudar, diga isso no pull request, pois isso exige um selo novo e uma versão nova.
 4. **Nenhum dado privado.** Nenhum caminho pessoal, token ou e-mail privado; a exceção são só os metadados públicos do autor.
 5. **Decisões vão em um ADR** (`docs/adr/`), numerado e datado, nunca reescrito.
 
