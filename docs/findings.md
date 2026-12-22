@@ -44,14 +44,12 @@ epochs" is the assumption that something stops the spread after 3 rounds.
 
 | Segments | 1 | 2 | 4 | 8 | 16 | 32 | 64 |
 |---|---|---|---|---|---|---|---|
-| Mean blast radius | 100.0% | 99.8% | 98.3% | 91.3% | 70.2% | 39.0% | 15.6% |
+| Mean blast radius | 100.0% | 99.8% | 98.3% | 91.3% | 70.2% | 40.4% | 17.6% |
 
-Segment size is computed as `1200 // S`. It is exact for 1, 2, 4, 8 and 16 segments; for 32 and
-64 the code simulates 1,184 and 1,152 hosts (16 and 48 omitted) and divides by 1,200, so those two
-means are computed on a slightly different network and cannot exceed 98.67% and 96%. A diagnostic
-with balanced segment sizes (20,000 replicates, same seed) gave 40.4% and 17.6% for 32 and 64
-segments. The headline cells (1 and 16 segments) are not affected. Fixing this changes sealed
-code and results, so it needs a new version.
+Segment sizes differ by at most one host and always sum to the 1,200 hosts, so 32 and 64 segments
+simulate the whole fleet. Version 1.0.0 computed `1200 // S`, which dropped 16 and 48 hosts and capped
+the two means at 98.67% and 96%; its published values were 39.0% and 15.6%. The headline cells (1
+and 16 segments) are identical in both versions, to the last bit.
 
 ## 5. Sensitivity (one parameter at a time)
 
@@ -68,5 +66,4 @@ perturbations and changes of the window ratio were not run.
 The expected per-call east-west latency `(1 - 1/S)·δ`, with δ = 0.8 ms, is algebraic: it
 rises from 0 to 0.7875 ms as the segments go from 1 to 64. It is plotted next to the blast
 radius for illustration. It does not identify an optimal architecture: between 16 and 32 segments the sweep gains
-31.3 points for 0.025 ms more, and between 32 and 64 it gains 23.4 points for 0.0125 ms more, and the
-last two points are affected by the host omission of section 4.
+29.9 points for 0.025 ms more, and between 32 and 64 it gains 22.8 points for 0.0125 ms more.

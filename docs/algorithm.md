@@ -9,8 +9,8 @@ of network granularity and detection speed.
 
 ## State and dynamics
 
-Let `N` be the number of hosts partitioned into `S` equal segments of size
-`m = N/S`. State is the per-segment infected count `I_s` (vectorized over
+Let `N` be the number of hosts partitioned into `S` segments of size
+`m_s` (`N/S` when it divides, otherwise `N // S` or one more; see below). State is the per-segment infected count `I_s` (vectorized over
 `trials` Monte Carlo replicates). The seed of the outbreak is one infected host
 in segment 0 (an assumed initial foothold).
 
@@ -18,8 +18,8 @@ At each **epoch** (a dimensionless propagation round), a susceptible host in
 segment `s` is compromised with probability
 
 ```
-intra = I_s            * deg / m              * p
-inter = (I_total - I_s) * deg * cross * f / (N - m) * p
+intra = I_s            * deg / m_s            * p
+inter = (I_total - I_s) * deg * cross * f / (N - m_s) * p
 P(compromise) = 1 - exp(-(intra + inter))
 new_infected_s ~ Binomial(susceptible_s, P(compromise))
 ```
@@ -41,20 +41,21 @@ of a replicate is `I_total / N` at halt.
 ```
 function simulate(S, D, trials, seed):
     rng <- default_rng(seed)
-    m <- N / S
+    m <- balanced sizes (N // S, plus one for the first N mod S segments)
     I[t, s] <- 0 for all trials t, segments s ; I[t, 0] <- 1
     repeat D times:
         Iout  <- rowsum(I) - I
-        susc  <- m - I
-        intra <- I    * deg / m              * p
-        inter <- Iout * deg * cross * f / (N - m) * p
+        susc  <- m - I      # per segment
+        intra <- I    * deg / m_s            * p
+        inter <- Iout * deg * cross * f / (N - m_s) * p
         Ph    <- 1 - exp(-(intra + inter))
         I     <- I + Binomial(max(susc,0), clip(Ph,0,1))
     return rowsum(I) / N            # blast radius per replicate
 ```
 
-Segment sizes are `m = N // S`. When `S` does not divide `N` (32 and 64 segments of 1,200
-hosts) the remainder hosts are not simulated and the blast radius is still divided by `N`.
+Segment sizes are `N // S` or one more: the first `N mod S` segments get the extra host, so the sizes sum to
+`N` for every `S` (32 and 64 segments of 1,200 hosts included). The pressure formulas use each
+segment's own size.
 
 ## Why "epoch" is dimensionless
 

@@ -180,11 +180,8 @@ nueve filas del análisis de sensibilidad de un factor a la vez (seis perturbaci
 **Limitaciones conocidas que requieren una nueva versión** (el manifiesto sella el código fuente y los resultados, véase
 [ADR 4](docs/adr/0004-readme-and-brand-assets-outside-the-manifest.md)):
 
-- El tamaño del segmento es `1200 // S`: para 32 y 64 segmentos el código simula 1.184 y 1.152 hosts y
-  divide por 1.200, de modo que esas dos medias del barrido (39,0% y 15,6%) no pueden superar el 98,67% y el 96% y presentan
-  un sesgo a la baja. Una ejecución con tamaños equilibrados dio un 40,4% y un 17,6% (20.000 réplicas). Las celdas anteriores usan 1 y
-  16 segmentos, divisores de 1.200, y no se ven afectadas. La diferencia es de 1,4 y 2,0 puntos; la
-  corrección toca código y resultados sellados, por lo que saldrá en una versión nueva.
+- Corregido en esta versión: los tamaños de segmento ahora están equilibrados (difieren como máximo en un host y suman 1.200). La versión 1.0.0 usaba `1200 // S`, que simulaba 1.184 y 1.152 hosts con 32 y 64 segmentos y limitaba esas dos medias del barrido a 98,67% y 96%; sus valores publicados eran 39,0% y 15,6%, los corregidos son 40,4% y 17,6%. Las celdas principales (1 y 16 segmentos) son idénticas bit a bit en ambas versiones. La versión publicada 1.0.0 contiene este error; véase [ERRATA.md](ERRATA.md).
+- Tamaños de segmento desiguales (cuando el número de segmentos no divide 1.200): la presión entre segmentos divide por el complemento del segmento de destino, mientras que una elección uniforme entre hosts fuera del segmento de origen usaría el tamaño del segmento de origen; la diferencia es de como máximo un host por segmento. El brote empieza en el segmento 0, un host mayor cuando hay resto.
 - `raw_replicas.jsonl` contiene tres registros agregados (resumen e histograma de 50 intervalos), no las
   réplicas sin procesar.
 - Las siete pruebas de `tests/` comprueban el determinismo, los límites y la monotonía, no las medias publicadas.

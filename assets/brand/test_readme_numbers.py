@@ -104,17 +104,15 @@ def test_picture_descriptions_and_tables_state_the_results_numbers() -> None:
 
 
 def test_limits_stated_in_the_readme_hold() -> None:
-    """The fan-out overshoot, the omitted hosts and the balanced-size diagnostic of the README."""
+    """The fan-out overshoot and the balanced-size cross-check of the README."""
     import blast_radius as br
 
     a = br.simulate(16, 1, trials=40_000, seed=513) * 1200
     assert round(float((a > 7).mean()) * 100, 1) == 3.1
-    assert (1200 // 32 * 32, 1200 // 64 * 64) == (1184, 1152)
-    assert (round(1184 / 1200 * 100, 2), round(1152 / 1200 * 100, 2)) == (98.67, 96.0)
     sweep = json.loads((ROOT / "output" / "results.json").read_text(encoding="utf-8"))[
         "segment_sweep"
     ]
-    assert [round(sweep[s]["mean"] * 100, 1) for s in ("32", "64")] == [39.0, 15.6]
+    assert [round(sweep[s]["mean"] * 100, 1) for s in ("32", "64")] == [40.4, 17.6]
     for segs, want in ((32, 40.4), (64, 17.6)):
         assert abs(_balanced(segs, 9, 20_000, 513) * 100 - want) < 0.3
     lo = [

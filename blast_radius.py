@@ -56,15 +56,25 @@ TRIALS_HEATMAP = 40_000 # per cell of the (segments x detection) heatmap
 TRIALS_SENS = 100_000   # per sensitivity cell
 
 
+def segment_sizes(n_hosts, n_segments):
+    """Sizes of the segments: they differ by at most one host and sum to ``n_hosts``."""
+    base, extra = divmod(n_hosts, n_segments)
+    sizes = np.full(n_segments, base, dtype=np.int64)
+    sizes[:extra] += 1
+    return sizes
+
+
 def simulate(n_segments, detection_epochs, *, trials, seed,
              n_hosts=N_HOSTS, deg=DEG, p_compromise=P_COMPROMISE,
              cross_share=CROSS_SHARE, leak_fraction=LEAK_FRACTION):
     """Return an array (length=trials) of blast radius = fraction of hosts compromised."""
     rng = np.random.default_rng(seed)
-    seg_size = n_hosts // n_segments
+    # Segment sizes differ by at most one host and sum to the whole fleet; with a divisible fleet
+    # every size equals n_hosts / n_segments and the draws are identical to the scalar version.
+    seg_size = segment_sizes(n_hosts, n_segments)
     inf = np.zeros((trials, n_segments), dtype=np.int64)
     inf[:, 0] = 1
-    denom = max(n_hosts - seg_size, 1)
+    denom = np.maximum(n_hosts - seg_size, 1)
     for _ in range(detection_epochs):
         I_seg = inf
         I_out = I_seg.sum(axis=1, keepdims=True) - I_seg

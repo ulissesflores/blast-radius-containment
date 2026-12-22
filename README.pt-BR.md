@@ -180,11 +180,8 @@ nove linhas da análise de sensibilidade que varia um fator por vez (seis pertur
 **Limitações conhecidas que exigem uma nova versão** (o manifesto sela o código-fonte e os resultados, veja
 [ADR 4](docs/adr/0004-readme-and-brand-assets-outside-the-manifest.md)):
 
-- O tamanho do segmento é `1200 // S`. Para 32 e 64 segmentos, o código simula 1.184 e 1.152 hosts e
-  divide por 1.200. Por isso, essas duas médias da varredura (39,0% e 15,6%) não podem ultrapassar 98,67% e 96% e têm
-  viés para baixo. Uma execução com tamanhos equilibrados deu 40,4% e 17,6% (20.000 réplicas). As células acima usam 1 e
-  16 segmentos, divisores de 1.200, e não são afetadas. A diferença é de 1,4 e 2,0 pontos; a
-  correção mexe em código e resultados selados e por isso sai em versão nova.
+- Corrigido nesta versão: os tamanhos de segmento agora são equilibrados (diferem no máximo em um host e somam 1.200). A versão 1.0.0 usava `1200 // S`, que simulava 1.184 e 1.152 hosts com 32 e 64 segmentos e limitava essas duas médias da varredura a 98,67% e 96%; os valores publicados eram 39,0% e 15,6%, os corrigidos são 40,4% e 17,6%. As células principais (1 e 16 segmentos) são idênticas bit a bit nas duas versões. A versão publicada 1.0.0 contém este erro; veja [ERRATA.md](ERRATA.md).
+- Segmentos de tamanhos desiguais (quando o número de segmentos não divide 1.200): a pressão entre segmentos divide pelo complemento do segmento de destino, enquanto uma escolha uniforme entre hosts fora do segmento de origem usaria o tamanho do segmento de origem; a diferença é de no máximo um host por segmento. O surto começa no segmento 0, um host maior quando há resto.
 - `raw_replicas.jsonl` contém três registros agregados (resumo e histograma de 50 classes), não as
   réplicas brutas.
 - Os sete testes de `tests/` verificam determinismo, limites e monotonicidade, não as médias publicadas.
