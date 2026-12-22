@@ -17,6 +17,9 @@ dependencies = ["numpy>=1.26", "matplotlib>=3.7"]
 [project.optional-dependencies]
 test = ["pytest>=7.0"]
 
+[tool.setuptools]
+py-modules = ["blast_radius"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"

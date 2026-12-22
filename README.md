@@ -11,6 +11,7 @@
 [![Tests](https://img.shields.io/badge/tests-pytest_(7_passing)-brightgreen.svg)](./tests)
 [![Reproducible](https://img.shields.io/badge/reproducible-SHA--256_chain-success.svg)](./output/hash-chain.md)
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ulissesflores/blast-radius-containment/blob/main/colab/replication.ipynb)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18566/badge)](https://www.bestpractices.dev/projects/18566)
 
 </div>
 
