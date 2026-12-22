@@ -40,8 +40,8 @@ outside it.
 
 ## Points that need a new version (files under the manifest, not edited)
 
-- `blast_radius.py`: segment size `N // S` drops the remainder hosts (32 and 64 segments simulate 1,184 and 1,152
-  of 1,200) and the blast radius is still divided by 1,200; distribute the remainder or restrict `S` to divisors.
+- `blast_radius.py`: segment size `N // S` dropped the remainder hosts (32 and 64 segments simulated 1,184 and 1,152
+  of 1,200). Fixed in the next version by balanced segment sizes (2026-12-22); the other points below remain.
   The comments still say "bounded fan-out", name the Citrix portal and an "immersion scenario", and use
   "victim-like"; the equations give an intensity, not a budget, so one host can compromise more than `deg` hosts.
 - `blast_radius.py` and `output/results.json`: the heatmap seeds `MASTER_SEED + 7 * s + d` coincide for (1, 9) and

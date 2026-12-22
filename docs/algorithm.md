@@ -53,8 +53,9 @@ function simulate(S, D, trials, seed):
     return rowsum(I) / N            # blast radius per replicate
 ```
 
-Segment sizes are `m = N // S`. When `S` does not divide `N` (32 and 64 segments of 1,200
-hosts) the remainder hosts are not simulated and the blast radius is still divided by `N`.
+Segment sizes are `N // S` or one more: the first `N mod S` segments get the extra host, so the sizes sum to
+`N` for every `S` (32 and 64 segments of 1,200 hosts included). The pressure formulas use each
+segment's own size.
 
 ## Why "epoch" is dimensionless
 

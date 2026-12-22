@@ -180,11 +180,7 @@ nine rows of the one-at-a-time sensitivity run (six perturbations and three copi
 **Known limits that need a new version** (the source and results are sealed by the manifest, see
 [ADR 4](docs/adr/0004-readme-and-brand-assets-outside-the-manifest.md)):
 
-- Segment size is `1200 // S`: for 32 and 64 segments the code simulates 1,184 and 1,152 hosts and
-  divides by 1,200, so those two sweep means (39.0% and 15.6%) cannot exceed 98.67% and 96% and are
-  biased low; a balanced-size run gave 40.4% and 17.6% (20,000 replicates). The cells above use 1 and
-  16 segments, which divide 1,200 and are not affected. The difference is 1.4 and 2.0 points; the
-  correction changes sealed code and results, so it ships in a new version.
+- Fixed in this version: segment sizes are now balanced (they differ by at most one host and sum to 1,200). Version 1.0.0 used `1200 // S`, which simulated 1,184 and 1,152 hosts for 32 and 64 segments and capped those two sweep means at 98.67% and 96%; its published values were 39.0% and 15.6%, the corrected ones are 40.4% and 17.6%. The headline cells (1 and 16 segments) are bit-identical in both versions.
 - `raw_replicas.jsonl` holds three aggregated records (summary and a 50-bin histogram), not the raw
   replicates.
 - The seven tests of `tests/` check determinism, bounds and monotonicity, not the published means;

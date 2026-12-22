@@ -61,10 +61,14 @@ def simulate(n_segments, detection_epochs, *, trials, seed,
              cross_share=CROSS_SHARE, leak_fraction=LEAK_FRACTION):
     """Return an array (length=trials) of blast radius = fraction of hosts compromised."""
     rng = np.random.default_rng(seed)
-    seg_size = n_hosts // n_segments
+    # Segment sizes differ by at most one host and sum to the whole fleet; with a divisible fleet
+    # every size equals n_hosts / n_segments and the draws are identical to the scalar version.
+    base, extra = divmod(n_hosts, n_segments)
+    seg_size = np.full(n_segments, base, dtype=np.int64)
+    seg_size[:extra] += 1
     inf = np.zeros((trials, n_segments), dtype=np.int64)
     inf[:, 0] = 1
-    denom = max(n_hosts - seg_size, 1)
+    denom = np.maximum(n_hosts - seg_size, 1)
     for _ in range(detection_epochs):
         I_seg = inf
         I_out = I_seg.sum(axis=1, keepdims=True) - I_seg

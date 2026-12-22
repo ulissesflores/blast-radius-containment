@@ -61,3 +61,15 @@ if __name__ == "__main__":
         fn()
         print("PASS", fn.__name__)
     print(f"{len(fns)} tests passed")
+
+
+def test_every_host_is_modelled_when_segments_do_not_divide_the_fleet():
+    """32 and 64 segments do not divide 1,200 hosts: the remainder must not be dropped.
+
+    With a long detection window every host ends up compromised, so the blast radius has to
+    reach 1.0 for any segment count. (Integer division of the fleet had capped it at 0.9867 for
+    32 segments and 0.96 for 64.)
+    """
+    for segments in (32, 64):
+        a = br.simulate(segments, 60, trials=500, seed=1)
+        assert a.max() == 1.0
