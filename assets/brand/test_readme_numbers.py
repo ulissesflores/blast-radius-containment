@@ -84,8 +84,8 @@ def test_picture_descriptions_and_tables_state_the_results_numbers() -> None:
         "| Flat network | 100.0% | 5.1% |" in raw
         and "| 16 segments | 70.1% | 3.4% |" in raw
     )
-    assert "16 segments lose 70.1% of hosts after 9 epochs and 3.4% after 3" in t
-    assert "from 100.0% to 5.1%" in t and "(5.1% to 3.4%)" in t
+    assert "16 segments lose 70.1% of hosts when the spread runs 9 epochs and 3.4% when it stops after 3" in t
+    assert "from 100.0% to **5.1%**, against 100.0% to **70.1%**" in t
     assert (
         "100.0% of hosts compromised on a flat network when the spread runs 9 epochs"
         in t

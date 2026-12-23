@@ -29,8 +29,8 @@ network, stopping the spread after 3 epochs instead of 9 takes the mean from 100
 adding segmentation at 3 epochs takes 5.1% to 3.4% (1.7 points). A flat network stopped after 2
 epochs ends at 1.3%, below the 3.4% of 16 segments stopped after 3. The earlier reading of the
 two controls as reinforcing each other is therefore not supported by these cells: the
-effect of segmentation is large only when the window is long, and the window is an assumed
-input, not a measured one. The model has no detector, response delay or isolation failure; "3
+effect of segmentation is large at 6 and 9 epochs and small at 2, 3 and 12, and the window is an
+assumed input, not a measured one. The model has no detector, response delay or isolation failure; "3
 epochs" is the assumption that something stops the spread after 3 rounds.
 
 ## 3. Detection grid, flat and 16 segments (40,000 per cell)

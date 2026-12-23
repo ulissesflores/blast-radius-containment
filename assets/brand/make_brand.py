@@ -4,7 +4,11 @@
 
 Purpose
 -------
-Draws every picture of the README from ``output/results.json``; no number is typed by hand. Claim map ("no picture without a claim"): cards 1 to 3 are the means of the three main scenarios (flat network with slow detection, 16 segments with slow detection, 16 segments with fast behavioral detection; 400,000 replicates each); card 4 is the reduction of the defense-in-depth scenario against the flat one (``_reductions``); the chart is the segment sweep under slow detection (``segment_sweep``, 100,000 replicates per point); the banner states the second and third cards. All values are means of an illustrative stochastic model with the parameters of ``params``; the confidence intervals are Monte Carlo error only, not model uncertainty, and nothing here is a reconstruction of any real incident.
+Draws the README banners, cards and charts; the percentages come from ``output/results.json``. Claim map
+("no picture without a claim"): the four cards are four cells of the detection grid (flat network or
+16 segments, 9 or 3 epochs; 40,000 replicates each); the chart is the 16-segment row of the same grid;
+the banner states the two 16-segment cells. All values are means of an illustrative stochastic model
+with assumed parameters; nothing here is a reconstruction of any real incident.
 
 Inputs
 ------
@@ -95,6 +99,14 @@ def wrap(s: str, width: int) -> list[str]:
         else:
             cur = f"{cur} {w}".strip()
     return lines + [cur]
+
+
+def fit(s: str, width: int, most: int) -> list[str]:
+    """Wrap ``s`` and refuse a text that needs more than ``most`` lines, instead of cutting it."""
+    lines = wrap(s, width)
+    if len(lines) > most:
+        raise ValueError(f"{len(lines)} lines, at most {most}: {s}")
+    return lines
 
 
 def text(x, y, s, fill, size, weight=400, anchor="start", rtl=False, mono=False) -> str:
@@ -217,7 +229,7 @@ def banner(spec: dict, lang: str, theme: str, facts: dict) -> str:
             rtl,
         )
     )
-    for k, line in enumerate(wrap(tag, 78 if not rtl else 66)):
+    for k, line in enumerate(fit(tag, 78 if not rtl else 66, 2)):
         body.append(text(ax, 212 + k * 30, line, c["ink"], 22, 400, side, rtl))
     body.append(text(ax, 276, T["chips"], c["mute"], 16, 400, side, rtl))
     return svg(w, h, f"{spec['repo']}: {tag}", body)
@@ -249,7 +261,7 @@ def cards(spec: dict, lang: str, theme: str, facts: dict) -> str:
             if "vars" in spec
             else T["cards"][i]
         )
-        for k, line in enumerate(wrap(label, 30 if not rtl else 26)[:4]):
+        for k, line in enumerate(fit(label, 30 if not rtl else 26, 3)):
             body.append(text(cx, 124 + k * 21, line, c["ink"], 15, 400, anchor, rtl))
     v = spec["vars"](facts, lang) if "vars" in spec else {}
     alt = "; ".join(
@@ -267,6 +279,7 @@ def chart(spec: dict, lang: str, theme: str, facts: dict) -> str:
         (r["label"][lang], r["value"](facts), r.get("tone", "flat")) for r in ch["rows"]
     ]
     dec = ch.get("decimals", 0)
+    unit = ch.get("unit", "")
     w = 1280
     top, rh = 96, 52
     h = top + rh * len(rows) + 70
@@ -303,7 +316,7 @@ def chart(spec: dict, lang: str, theme: str, facts: dict) -> str:
                 )
             body.append(text(w - 40, y + 21, label, c["ink"], 18, 500, "end", True))
             body.append(
-                text(bx - 14, y + 22, fmt(v, lang, dec), c["ink"], 19, 700, "end")
+                text(bx - 14, y + 22, fmt(v, lang, dec) + unit, c["ink"], 19, 700, "end")
             )
         else:
             if not bare:
@@ -312,7 +325,7 @@ def chart(spec: dict, lang: str, theme: str, facts: dict) -> str:
                 )
             body.append(text(40, y + 21, label, c["ink"], 18, 500, "start"))
             body.append(
-                text(x0 + n + 14, y + 22, fmt(v, lang, dec), c["ink"], 19, 700, "start")
+                text(x0 + n + 14, y + 22, fmt(v, lang, dec) + unit, c["ink"], 19, 700, "start")
             )
     foot = ch.get("note", {}).get(lang, "")
     if foot:
@@ -329,7 +342,7 @@ def chart(spec: dict, lang: str, theme: str, facts: dict) -> str:
             )
         )
     alt = f"{T['chart_title']}: " + "; ".join(
-        f"{a} {fmt(v, lang, dec)}" for a, v, _ in rows
+        f"{a} {fmt(v, lang, dec)}{unit}" for a, v, _ in rows
     )
     return svg(w, h, alt, body)
 
@@ -422,13 +435,13 @@ SPEC = {
     "text": {
         "en": dict(
             title="Blast-radius containment",
-            tag="In an illustrative {h}-host model the containment window decides most of it: 16 segments lose {b} of hosts after 9 epochs, {c} after 3.",
+            tag="In an illustrative {h}-host model, 16 segments lose {b} of hosts when the spread runs 9 epochs and {c} when it stops after 3.",
             chips="Monte Carlo model  ·  assumed parameters  ·  not a reconstruction of any incident  ·  hashed results",
             cards=[
-                "of hosts compromised on a flat network when the spread runs 9 epochs",
-                "with 16 segments and 9 epochs: segmentation alone helps, most hosts still fall",
-                "on a flat network stopped after 3 epochs: the window alone does most of the work",
-                "with 16 segments and 3 epochs: segmentation adds a little more on top",
+                "of hosts compromised: flat network, 9 epochs",
+                "of hosts compromised: 16 segments, 9 epochs",
+                "of hosts compromised: flat network, stopped after 3 epochs",
+                "of hosts compromised: 16 segments, stopped after 3 epochs",
             ],
             chart_title="16 segments: mean blast radius by epochs before containment",
             note="Share of {h} hosts compromised when the spread is stopped; {t} replicates per bar. An epoch is a dimensionless round, not a unit of time.",
@@ -436,13 +449,13 @@ SPEC = {
         ),
         "pt-BR": dict(
             title="Contenção do raio de explosão",
-            tag="Num modelo ilustrativo de {h} hosts, a janela de contenção decide a maior parte: com 16 segmentos, {b} dos hosts caem em 9 épocas; {c}, em 3.",
+            tag="Num modelo ilustrativo de {h} hosts, com 16 segmentos caem {b} dos hosts em 9 épocas e {c} quando a propagação para após 3.",
             chips="modelo de Monte Carlo  ·  parâmetros assumidos  ·  não reconstrói incidente algum  ·  resultados com hash",
             cards=[
-                "dos hosts comprometidos numa rede plana quando a propagação dura 9 épocas",
-                "com 16 segmentos e 9 épocas: só a segmentação ajuda, mas a maioria dos hosts cai",
-                "numa rede plana contida após 3 épocas: só a janela já faz a maior parte do trabalho",
-                "com 16 segmentos e 3 épocas: a segmentação acrescenta um pouco mais",
+                "dos hosts comprometidos: rede plana, 9 épocas",
+                "dos hosts comprometidos: 16 segmentos, 9 épocas",
+                "dos hosts comprometidos: rede plana, contenção após 3 épocas",
+                "dos hosts comprometidos: 16 segmentos, contenção após 3 épocas",
             ],
             chart_title="16 segmentos: raio de explosão médio por épocas até a contenção",
             note="Parcela dos {h} hosts comprometidos quando a propagação é contida; {t} réplicas por barra. Época é um passo de propagação sem dimensão, não uma unidade de tempo.",
@@ -450,13 +463,13 @@ SPEC = {
         ),
         "es": dict(
             title="Contención del radio de explosión",
-            tag="En un modelo ilustrativo de {h} hosts, la ventana de contención decide la mayor parte: con 16 segmentos caen {b} en 9 épocas y {c} en 3.",
+            tag="En un modelo ilustrativo de {h} hosts, con 16 segmentos cae el {b} de los hosts en 9 épocas y el {c} si la propagación se detiene tras 3.",
             chips="modelo de Monte Carlo  ·  parámetros asumidos  ·  no reconstruye ningún incidente  ·  resultados con hash",
             cards=[
-                "de los hosts comprometidos en una red plana cuando la propagación dura 9 épocas",
-                "con 16 segmentos y 9 épocas: la segmentación sola ayuda, pero la mayoría de los hosts cae",
-                "en una red plana contenida tras 3 épocas: la ventana sola hace la mayor parte del trabajo",
-                "con 16 segmentos y 3 épocas: la segmentación añade un poco más",
+                "de los hosts comprometidos: red plana, 9 épocas",
+                "de los hosts comprometidos: 16 segmentos, 9 épocas",
+                "de los hosts comprometidos: red plana, contención tras 3 épocas",
+                "de los hosts comprometidos: 16 segmentos, contención tras 3 épocas",
             ],
             chart_title="16 segmentos: radio de explosión medio según las épocas hasta la contención",
             note="Parte de los {h} hosts comprometidos cuando se detiene la propagación; {t} réplicas por barra. Una época es una ronda sin dimensión, no una unidad de tiempo.",
@@ -464,13 +477,13 @@ SPEC = {
         ),
         "it": dict(
             title="Contenimento del raggio d'azione",
-            tag="In un modello illustrativo di {h} host, la finestra di contenimento decide gran parte: con 16 segmenti cadono {b} in 9 epoche, {c} in 3.",
+            tag="In un modello illustrativo di {h} host, con 16 segmenti cade il {b} degli host in 9 epoche e il {c} se la propagazione si ferma dopo 3.",
             chips="modello Monte Carlo  ·  parametri assunti  ·  non ricostruisce alcun incidente  ·  risultati con hash",
             cards=[
-                "degli host compromessi in una rete piatta quando la propagazione dura 9 epoche",
-                "con 16 segmenti e 9 epoche: la sola segmentazione aiuta, ma la maggior parte degli host cade",
-                "in una rete piatta contenuta dopo 3 epoche: la sola finestra fa gran parte del lavoro",
-                "con 16 segmenti e 3 epoche: la segmentazione aggiunge ancora un poco",
+                "degli host compromessi: rete piatta, 9 epoche",
+                "degli host compromessi: 16 segmenti, 9 epoche",
+                "degli host compromessi: rete piatta, contenimento dopo 3 epoche",
+                "degli host compromessi: 16 segmenti, contenimento dopo 3 epoche",
             ],
             chart_title="16 segmenti: raggio d'azione medio per epoche fino al contenimento",
             note="Quota dei {h} host compromessi quando la propagazione viene fermata; {t} repliche per barra. Un'epoca è un turno senza dimensione, non un'unità di tempo.",
@@ -478,13 +491,13 @@ SPEC = {
         ),
         "he": dict(
             title="הכלת רדיוס הפגיעה",
-            tag="במודל המחשה של {h} מארחים, חלון ההכלה קובע את רוב התוצאה: עם 16 מקטעים נופלים {b} מהמארחים אחרי 9 תקופות ו-{c} אחרי 3.",
-            chips="מודל מונטה קרלו  ·  פרמטרים מניחים  ·  לא משחזר אירוע כלשהו  ·  תוצאות עם גיבוב",
+            tag="במודל המחשה של {h} מארחים, עם 16 מקטעים נפרצים {b} מהמארחים אחרי 9 תקופות ו-{c} כשההתפשטות נעצרת אחרי 3.",
+            chips="מודל מונטה קרלו  ·  פרמטרים שנקבעו כהנחות  ·  לא משחזר אירוע כלשהו  ·  תוצאות עם גיבוב",
             cards=[
-                "מהמארחים נפגעים ברשת שטוחה כשההתפשטות נמשכת 9 תקופות",
-                "עם 16 מקטעים ו-9 תקופות: הפרדה לבדה עוזרת, אך רוב המארחים עדיין נופלים",
-                "ברשת שטוחה שנעצרת אחרי 3 תקופות: החלון לבדו עושה את רוב העבודה",
-                "עם 16 מקטעים ו-3 תקופות: ההפרדה מוסיפה עוד מעט",
+                "מהמארחים נפרצו: רשת שטוחה, 9 תקופות",
+                "מהמארחים נפרצו: 16 מקטעים, 9 תקופות",
+                "מהמארחים נפרצו: רשת שטוחה, עצירה אחרי 3 תקופות",
+                "מהמארחים נפרצו: 16 מקטעים, עצירה אחרי 3 תקופות",
             ],
             chart_title="16 מקטעים: רדיוס פגיעה ממוצע לפי תקופות עד ההכלה",
             note="חלק מ-{h} המארחים שנפגעו כשההתפשטות נעצרת; {t} חזרות לכל עמודה. תקופה היא סבב חסר ממד, לא יחידת זמן.",
@@ -509,7 +522,7 @@ SPEC = {
             "tone": "acc",
         },
     ],
-    "chart": {"decimals": 1, "rows": []},
+    "chart": {"decimals": 1, "unit": "%", "rows": []},
 }
 
 for _i, _w in enumerate(WINDOWS):
@@ -522,7 +535,7 @@ for _i, _w in enumerate(WINDOWS):
     )
 
 
-def _fill_notes(facts: dict) -> None:
+def fill_notes(facts: dict) -> None:
     """Put the chart note of each language into the chart spec."""
     for lang, t in SPEC["text"].items():
         SPEC["chart"].setdefault("note", {})[lang] = t["note"].format(
@@ -533,7 +546,7 @@ def _fill_notes(facts: dict) -> None:
 def main() -> None:
     """Write ``facts.json`` and every SVG next to this file."""
     facts = measure()
-    _fill_notes(facts)
+    fill_notes(facts)
     (OUT / "facts.json").write_text(
         json.dumps(facts, indent=2) + "\n", encoding="utf-8"
     )

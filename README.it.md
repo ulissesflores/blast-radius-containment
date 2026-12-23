@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/banner-it-dark.svg">
-  <img src="assets/brand/banner-it-light.svg" alt="Contenimento del raggio d'azione: in un modello illustrativo con 1.200 host la finestra di contenimento determina gran parte dell'esito. Con 16 segmenti si perde il 70,1% degli host dopo 9 epoche e il 3,4% dopo 3" width="900">
+  <img src="assets/brand/banner-it-light.svg" alt="Contenimento del raggio d'azione: In un modello illustrativo di 1.200 host, con 16 segmenti cade il 70,1% degli host in 9 epoche e il 3,4% se la propagazione si ferma dopo 3." width="900">
 </picture>
 
 [English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md) · **Italiano** · [עברית](README.he.md)
@@ -21,11 +21,9 @@
 </div>
 
 > [!IMPORTANT]
-> **Risultato.** In questo modello la finestra di contenimento spiega gran parte dell'effetto. In una rete
-> piatta, fermare la propagazione dopo 3 epoche anziché 9 riduce il raggio d'azione medio dal
-> 100,0% al 5,1%. Con 16 segmenti, a 9 epoche si passa dal 100,0% al 70,1% e si guadagnano solo 1,7 punti quando la
-> finestra è già di 3 epoche (dal 5,1% al 3,4%). La finestra è un dato di ingresso ipotizzato, non misurato,
-> e il modello non ha alcun rilevatore: si limita a fermare la propagazione dopo `D` epoche.
+> **Risultato.** In questo modello illustrativo, accorciare la finestra di contenimento da 9 a 3 epoche riduce la quota
+> media di host compromessi più che dividere la rete in 16 segmenti: dal 100,0% al **5,1%**, contro una riduzione dal 100,0% al **70,1%**. La finestra è un dato di ingresso ipotizzato, non misurato, e il modello non ha alcun rilevatore: si limita
+> a fermare la propagazione dopo `D` epoche.
 
 <p align="center">
 <picture>
@@ -37,8 +35,8 @@
 Questo repository **trae spunto dai** resoconti pubblici sull'attacco ransomware del 2024 a Change
 Healthcare. Non rappresenta quella rete, non ne usa alcun dato e non stima l'impatto
 di quell'incidente. È un modello stocastico **illustrativo** i cui parametri sono tutti
-ipotetici. Offre un modello piccolo, deterministico e ispezionabile in cui ogni numero
-può essere rigenerato da un seme fisso e compare in un manifesto con hash.
+ipotetici. È un modello piccolo e deterministico, leggibile per intero. I risultati si rigenerano da un seme fisso, e un
+manifesto elenca gli hash del codice sorgente e dei file dei risultati.
 
 ## Contributi
 
@@ -58,7 +56,7 @@ flowchart LR
     A["1 host infetto<br/>(accesso iniziale ipotizzato)"] --> B["ogni host infetto<br/>tenta movimenti laterali<br/>(intensità deg per epoca)"]
     B --> C{"bersaglio nello<br/>stesso segmento?"}
     C -- "nel segmento" --> D["compromissione con prob. p"]
-    C -- "tra segmenti (diniego predefinito)" --> E["attraversamento consentito con prob. f<br/>then compromissione con prob. p"]
+    C -- "tra segmenti (diniego predefinito)" --> E["attraversamento consentito con prob. f<br/>poi compromissione con prob. p"]
     D --> F["aggiorna i conteggi degli infetti"]
     E --> F
     F -- "epoca &lt; D" --> B
@@ -87,10 +85,10 @@ ogni segmento estrae casualmente e in modo indipendente il numero di compromissi
 
 **Google Colab (senza configurazione):** apri il badge in alto o
 [`colab/replication.ipynb`](colab/replication.ipynb). Incorpora il modello e riesegue le quattro
-celle del risultato con 400.000 repliche e semi propri, quindi le medie coincidono con quelle
+celle del risultato con 400.000 repliche e semi da 513 a 516, quindi le medie coincidono con quelle
 registrate nel repository entro circa un decimo di punto, non byte per byte.
 
-**In locale (Python 3.11 o successivo, come richiesto dalla versione fissata di numpy):**
+**In locale (Python 3.11 o successivo, come richiesto dalla versione fissata di NumPy):**
 
 ```bash
 git clone https://github.com/ulissesflores/blast-radius-containment
@@ -119,8 +117,8 @@ docker run --rm blast-radius   # runs tests, the experiment and the provenance s
    versioni delle librerie, commit, hash delle figure) può variare da un sistema all'altro.
 
 > [!WARNING]
-> Se cambia un qualsiasi file sorgente o risultato numerico, cambia `chain_hash`. Una discrepanza significa
-> che i risultati pubblicati non corrispondono più al codice pubblicato.
+> Se cambia un file di codice o di numeri coperto dalla catena, cambia `chain_hash`. Una discrepanza significa che almeno uno degli elementi è diverso;
+> confronta i singoli hash del manifesto per trovare quale.
 
 ## Integrità
 
@@ -128,7 +126,8 @@ docker run --rm blast-radius   # runs tests, the experiment and the provenance s
 parametri, gli SHA-256 di quattro file sorgente (`blast_radius.py`, `run_all.py`,
 `make_provenance.py`, `tests/test_blast_radius.py`) e gli SHA-256 di due output numerici
 (`results.json`, `raw_replicas.jsonl`). I risultati numerici sono riproducibili bit per bit a partire dal seme
-con la versione fissata di numpy, quindi una nuova esecuzione produce lo stesso hash. È un **manifesto dei contenuti**, non una
+con la versione fissata di NumPy, quindi una nuova esecuzione dovrebbe dare lo stesso hash; un altro formato di
+fine riga cambierebbe i byte. È un **manifesto dei contenuti**, non una
 prova di esecuzione. Non copre il README, i documenti, il notebook, il Dockerfile o
 i metadati. Gli hash delle figure, la piattaforma e il commit sono registrati ma esclusi dall'hash perché
 variano da un sistema all'altro. Per l'hash pubblicato non ci sono né un ancoraggio esterno né una marca temporale.
@@ -136,7 +135,7 @@ Chi desidera un riferimento indipendente dovrebbe conservare una copia dell'hash
 
 ## Risultati
 
-Quattro celle della stessa griglia di rilevamento (40.000 repliche ciascuna, seme 513):
+Quattro celle della stessa griglia di rilevamento (40.000 repliche ciascuna, seme principale 513):
 
 | Raggio d'azione medio | 9 epoche | 3 epoche |
 |---|---|---|
@@ -146,17 +145,16 @@ Quattro celle della stessa griglia di rilevamento (40.000 repliche ciascuna, sem
 Le esecuzioni da 400.000 repliche per tre di queste celle danno 100,0%, 70,2% e 3,5%, con intervalli di confidenza al 95%
 di semiampiezza pari a 0,001, 0,043 e 0,004 punti. Questi intervalli descrivono l'errore Monte Carlo
 della media simulata, condizionato ai parametri. Non dicono nulla sull'incertezza del modello o
-dei parametri. La griglia completa (da 2 a 12 epoche) e le altre tabelle si trovano in
-[`docs/findings.md`](docs/findings.md).
+dei parametri. La griglia completa (da 2 a 12 epoche, da 1 a 64 segmenti) è in
+[`output/results.json`](output/results.json); [`docs/findings.md`](docs/findings.md) riporta righe selezionate e le altre tabelle.
 
 Come leggere la griglia: in una rete piatta, fermando la propagazione dopo 2 epoche si arriva all'1,3%, al di sotto del 3,4% con 16
-segmenti fermati dopo 3. La segmentazione conta molto di più quando la finestra è lunga (70,1% contro
-100,0% a 9 epoche) che quando è breve.
+segmenti con la propagazione fermata dopo 3. Dividere in 16 segmenti abbassa la media
+di circa 30 punti a 9 epoche, di 1,7 a 3 e di meno di 1 a 12, quando quasi tutti gli host sono già caduti.
 
 > [!NOTE]
-> Più repliche restringono l'intervallo, non riducono la media: la media era già accurata con campioni
-> piccoli. Per cambiare le medie occorrono un modello diverso o parametri diversi, come previsto in
-> [`ROADMAP.md`](ROADMAP.md) (un grafo esplicito degli host).
+> Più repliche restringono l'intervallo intorno alla media simulata; non avvicinano il modello a una rete reale. Per
+> questo servono un altro modello o parametri misurati. [`ROADMAP.md`](ROADMAP.md) prevede un grafo esplicito degli host.
 
 ## Cosa si afferma e cosa no
 
@@ -180,12 +178,12 @@ nove righe dell'analisi di sensibilità a un fattore alla volta (sei perturbazio
 **Limiti noti che richiedono una nuova versione** (il manifesto sigilla il codice sorgente e i risultati, si veda
 [ADR 4](docs/adr/0004-readme-and-brand-assets-outside-the-manifest.md)):
 
-- Corretto in questa versione: le dimensioni dei segmenti sono ora bilanciate (differiscono al massimo di un host e sommano 1.200). La versione 1.0.0 usava `1200 // S`, che simulava 1.184 e 1.152 host con 32 e 64 segmenti e limitava quelle due medie dello sweep a 98,67% e 96%; i valori pubblicati erano 39,0% e 15,6%, quelli corretti sono 40,4% e 17,6%. Le celle principali (1 e 16 segmenti) sono identiche bit per bit nelle due versioni. La versione pubblicata 1.0.0 contiene questo errore; vedi [ERRATA.md](ERRATA.md).
 - Dimensioni dei segmenti diseguali (quando il numero di segmenti non divide 1.200): la pressione tra segmenti divide per il complemento del segmento di destinazione, mentre una scelta uniforme tra gli host fuori dal segmento di origine userebbe la dimensione del segmento di origine; la differenza è al massimo un host per segmento. Il focolaio parte dal segmento 0, più grande di un host quando c'è resto.
 - `raw_replicas.jsonl` contiene tre record aggregati (riepilogo e istogramma a 50 classi), non le
   repliche grezze.
-- I sette test di `tests/` verificano determinismo, limiti e monotonia, non le medie pubblicate.
-  `assets/brand/` aggiunge test che impongono la corrispondenza dei numeri di questo README con `output/results.json`.
+- Gli otto test di `tests/` verificano determinismo, limiti e monotonia, non le medie pubblicate.
+  `assets/brand/` verifica numeri selezionati del README inglese e delle immagini rispetto a
+  `output/results.json`, e che le cinque edizioni riportino lo stesso insieme di numeri.
 - Le celle della mappa di calore (1 segmento, 9 epoche) e (2 segmenti, 2 epoche) condividono il seme 529.
 
 ## Struttura
@@ -205,13 +203,13 @@ blast-radius-containment/
 └── CITATION.cff · .zenodo.json · codemeta.json
 ```
 
-I nomi dei file delle figure in `output/` sono in portoghese (`fig1_blast_distribuicao.png`, ...).
-Fanno parte degli output sigillati e sono mantenuti invariati.
+I nomi dei file delle figure in `output/` sono in portoghese (`fig1_blast_distribuicao.png`, ...) e restano invariati.
+Il manifesto registra gli hash delle figure a titolo informativo, fuori da `chain_hash`.
 
 ## Documentazione
 
 - [`docs/algorithm.md`](docs/algorithm.md): specifica del modello, pseudocodice, parametri, limitazioni.
-- [`docs/findings.md`](docs/findings.md): risultati completi, sensibilità, curva.
+- [`docs/findings.md`](docs/findings.md): tabelle dei risultati, sensibilità, curva.
 - [`output/hash-chain.md`](output/hash-chain.md): il manifesto.
 - [`ROADMAP.md`](ROADMAP.md): versione v2.0 prevista (topologia con grafo esplicito degli host).
 
@@ -225,15 +223,17 @@ Fanno parte degli output sigillati e sono mantenuti invariati.
 </picture>
 
 [![ORCID](https://img.shields.io/badge/ORCID-0000--0002--6034--7765-a6ce39.svg)](https://orcid.org/0000-0002-6034-7765)
-[![Website](https://img.shields.io/badge/web-ulissesflores.com-blue.svg)](https://ulissesflores.com)
+[![Website](https://img.shields.io/badge/web-ulissesflores.com-blue.svg)](https://ulissesflores.com) ·
+[Pagina di questo repository](https://ulissesflores.com/it/repositorios/blast-radius-containment)
 [![Lattes](https://img.shields.io/badge/Lattes-6905246706890561-green.svg)](http://lattes.cnpq.br/6905246706890561)
 
 ## Citazione
 
 > [!NOTE]
-> Il badge usa il **DOI del concetto** (`10.5281/zenodo.20769939`), che rimanda sempre alla
-> versione più recente. Per citare esattamente questa versione, usa il **DOI della versione** qui sotto
-> (`10.5281/zenodo.20769940`, v1.0.0). Metadati leggibili automaticamente: [`CITATION.cff`](CITATION.cff).
+> Il badge usa il **DOI del concetto** (`10.5281/zenodo.20769939`), che rimanda all'ultima versione archiviata. Il **DOI
+> della versione** qui sotto (`10.5281/zenodo.20769940`) è la versione 1.0.0, archiviata prima della correzione della
+> dimensione dei segmenti; per citare i risultati corretti, indica anche il commit. Metadati leggibili automaticamente:
+> [`CITATION.cff`](CITATION.cff).
 
 ```bibtex
 @software{flores_blast_radius_containment_2026,
@@ -265,3 +265,7 @@ Codice (`blast_radius.py`, `run_all.py`, `make_provenance.py`, `tests/`, `assets
 
 Queste opere fondano l'idea architetturale (diniego predefinito del traffico est-ovest, riutilizzo delle credenziali).
 Nessuna di esse avvalora un valore numerico del modello.
+
+## Nota di correzione
+
+**2026-12-22.** La versione 1.0.0 calcolava la dimensione del segmento come `1200 // S`; 32 e 64 segmenti lasciavano fuori 16 e 48 host. Con la correzione, le medie a 9 epoche passano da 39,0% a 40,4% e da 15,6% a 17,6%. Le celle con 1 e 16 segmenti non cambiano. La versione archiviata mantiene l'errore. Vedi [`ERRATA.md`](ERRATA.md).

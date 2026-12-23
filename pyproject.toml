@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "blast-radius-containment"
 version = "1.0.0"
-description = "Monte Carlo model of ransomware lateral propagation and its containment by Zero Trust microsegmentation and behavioral detection."
+description = "Monte Carlo model of ransomware lateral propagation and its containment by Zero Trust microsegmentation and a shorter assumed containment window."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "Apache-2.0" }
