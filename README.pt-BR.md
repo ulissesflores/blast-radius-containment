@@ -46,7 +46,8 @@ de uma semente fixa, e um manifesto lista os hashes do código-fonte e dos arqui
    [`docs/algorithm.md`](docs/algorithm.md)).
 2. **Resultados que separam os dois controles**: 400.000 réplicas para três cenários principais, uma
    grade de detecção que cruza segmentos e janelas de contenção e uma análise de sensibilidade que varia um fator por vez
-   ([`docs/findings.md`](docs/findings.md)). É a grade que mostra que a janela predomina.
+   ([`docs/findings.md`](docs/findings.md)). A grade mostra que o efeito de cada controle
+   depende do valor do outro.
 3. **Uma verificação de reprodutibilidade ao alcance de qualquer pessoa**: um manifesto SHA-256 que vincula o código-fonte aos
    resultados numéricos ([`output/hash-chain.md`](output/hash-chain.md), veja *Integridade* abaixo).
 
@@ -150,8 +151,8 @@ dos parâmetros. A grade completa (2 a 12 épocas, 1 a 64 segmentos) está em
 [`output/results.json`](output/results.json); [`docs/findings.md`](docs/findings.md) traz linhas selecionadas e as demais tabelas.
 
 Leitura da grade: em uma rede plana, interromper a propagação após 2 épocas dá um valor final de 1,3%, abaixo dos 3,4% de 16
-segmentos com interrupção após 3. Dividir em 16 segmentos reduz a
-média em cerca de 30 pontos com 9 épocas, em 1,7 com 3 e em menos de 1 com 12, quando quase todos os hosts já caíram.
+segmentos com interrupção após 3. Dividir em 16 segmentos reduz mais a média com 6 épocas,
+de 85,6% para 17,1%. A queda é de cerca de 30 pontos com 9 épocas, de 1,7 com 3 e de menos de 1 com 12, quando quase todos os hosts já caíram.
 
 > [!NOTE]
 > Mais réplicas estreitam o intervalo em torno da média simulada; não aproximam o modelo de uma rede real. Para isso é
@@ -169,8 +170,8 @@ nove linhas da análise de sensibilidade que varia um fator por vez (seis pertur
   não inclui detector, atraso na resposta nem falha de isolamento. "3 épocas" é a suposição de que algo
   interrompe a propagação após 3 passos. Rótulos como detecção comportamental ou EDR descrevem a
   motivação, não um componente do modelo.
-- Que os dois controles se reforcem mutuamente. A grade mostra que a janela predomina e que a segmentação
-  acrescenta pouco quando a janela já é curta.
+- Que os dois controles se reforcem mutuamente. Na grade, o que um acrescenta depende do valor do outro,
+  e com janela de 3 épocas a segmentação acrescenta pouco.
 - Que haja independência dos parâmetros. Só a ordem se mantém na análise de sensibilidade. Em 9 épocas, a
   média com 16 segmentos varia de 24,4% a 95,4% e, em 3 épocas, de 1,6% a 5,3%. Não se testaram
   perturbações conjuntas nem alterações na razão entre as janelas.

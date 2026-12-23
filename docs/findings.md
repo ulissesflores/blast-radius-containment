@@ -23,9 +23,9 @@ is in the detection grid of section 3.
 | Flat network | 100.0% | 5.1% |
 | 16 segments | 70.1% | 3.4% |
 
-**Reading.** The containment window carries most of the effect in this model. On a flat
-network, stopping the spread after 3 epochs instead of 9 takes the mean from 100.0% to 5.1%
-(94.9 points). Segmentation into 16 segments at 9 epochs takes it to 70.1% (29.9 points), and
+**Reading.** In these four cells, shortening the window from 9 to 3 epochs lowers the mean more than
+splitting into 16 segments. The effect of each control depends on the value of the other (section 3). On a flat network, stopping the spread after 3 epochs instead of 9 takes the mean from 100.0% to 5.1%
+(94.9 points). Segmentation into 16 segments at 9 epochs takes it to 70.1% (about 30 points), and
 adding segmentation at 3 epochs takes 5.1% to 3.4% (1.7 points). A flat network stopped after 2
 epochs ends at 1.3%, below the 3.4% of 16 segments stopped after 3. The earlier reading of the
 two controls as reinforcing each other is therefore not supported by these cells: the

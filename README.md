@@ -46,7 +46,8 @@ a manifest lists the hashes of the source and of the result files.
    [`docs/algorithm.md`](docs/algorithm.md)).
 2. **Results that separate the two controls**: 400,000 replicates for three main scenarios, a
    detection grid over segments and containment windows, and a one-at-a-time sensitivity run
-   ([`docs/findings.md`](docs/findings.md)). The grid is what shows that the window dominates.
+   ([`docs/findings.md`](docs/findings.md)). The grid shows that the effect of each control
+   depends on the value of the other.
 3. **A reproducibility check anyone can run**: a SHA-256 manifest binding the source and the
    numeric results ([`output/hash-chain.md`](output/hash-chain.md); see *Integrity* below).
 
@@ -150,8 +151,8 @@ parameter uncertainty. The full grid (2 to 12 epochs, 1 to 64 segments) is in
 [`output/results.json`](output/results.json); [`docs/findings.md`](docs/findings.md) has selected rows and the other tables.
 
 Reading the grid: a flat network stopped after 2 epochs ends at 1.3%, below the 3.4% of 16
-segments stopped after 3. Splitting into 16 segments lowers the
-mean by about 30 points at 9 epochs, by 1.7 at 3 and by less than 1 at 12, when almost every host has already fallen.
+segments stopped after 3. Splitting into 16 segments lowers the mean most at 6 epochs, from
+85.6% to 17.1%. The drop is about 30 points at 9 epochs, 1.7 at 3 and less than 1 at 12, when almost every host has already fallen.
 
 > [!NOTE]
 > More replicates narrow the interval around the simulated mean; they do not bring the model closer to a real network.
@@ -169,8 +170,8 @@ nine rows of the one-at-a-time sensitivity run (six perturbations and three copi
   no detector, response delay or isolation failure. "3 epochs" is the assumption that something
   stops the spread after 3 rounds. Labels such as behavioral detection or EDR describe the
   motivation, not a component of the model.
-- That the two controls reinforce each other: the grid shows the window dominating and segmentation
-  adding little once the window is short.
+- That the two controls reinforce each other: in the grid, what one adds depends on the value of the other,
+  and with a window of 3 epochs segmentation adds little.
 - Independence from the parameters: only the ordering survives the sensitivity run. At 9 epochs the
   mean of 16 segments ranges from 24.4% to 95.4%, and at 3 epochs from 1.6% to 5.3%. Joint
   perturbations and changes of the window ratio were not run.

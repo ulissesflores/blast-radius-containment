@@ -45,7 +45,8 @@ un manifiesto recoge los hashes del código fuente y de los archivos de resultad
    [`docs/algorithm.md`](docs/algorithm.md)).
 2. **Resultados que separan los dos controles**: 400.000 réplicas para tres escenarios principales,
    una matriz de detección que cruza segmentos y ventanas de contención y un análisis de sensibilidad
-   de un factor a la vez ([`docs/findings.md`](docs/findings.md)). La matriz muestra que la ventana domina.
+   de un factor a la vez ([`docs/findings.md`](docs/findings.md)). La matriz muestra que el efecto de cada
+   control depende del valor del otro.
 3. **Una comprobación de reproducibilidad al alcance de cualquiera**: un manifiesto SHA-256 que vincula el
    código fuente y los resultados numéricos ([`output/hash-chain.md`](output/hash-chain.md), véase *Integridad* más abajo).
 
@@ -149,8 +150,8 @@ ni de los parámetros. La matriz completa (de 2 a 12 épocas, de 1 a 64 segmento
 [`output/results.json`](output/results.json); [`docs/findings.md`](docs/findings.md) recoge filas seleccionadas y las demás tablas.
 
 Lectura de la matriz: en una red plana, detener la propagación tras 2 épocas da un 1,3%, por debajo del 3,4% con 16
-segmentos al detenerla tras 3. Dividir en 16 segmentos baja la media
-unos 30 puntos con 9 épocas, 1,7 con 3 y menos de 1 con 12, cuando casi todos los hosts ya han caído.
+segmentos al detenerla tras 3. Dividir en 16 segmentos baja más la media con 6 épocas, del
+85,6% al 17,1%. La caída es de unos 30 puntos con 9 épocas, de 1,7 con 3 y de menos de 1 con 12, cuando casi todos los hosts ya han caído.
 
 > [!NOTE]
 > Más réplicas estrechan el intervalo en torno a la media simulada; no acercan el modelo a una red real. Para eso hacen
@@ -168,8 +169,8 @@ nueve filas del análisis de sensibilidad de un factor a la vez (seis perturbaci
   no incluye detector, demora de respuesta ni fallo de aislamiento. "3 épocas" es el supuesto de que algo
   detiene la propagación tras 3 pasos. Etiquetas como detección basada en el comportamiento o EDR describen
   la motivación, no un componente del modelo.
-- Que ambos controles se refuercen mutuamente: la matriz muestra que la ventana domina y que la segmentación
-  aporta poco una vez que la ventana es corta.
+- Que ambos controles se refuercen mutuamente: en la matriz, lo que aporta uno depende del valor del otro,
+  y con una ventana de 3 épocas la segmentación aporta poco.
 - Independencia de los parámetros: solo el orden se mantiene en el análisis de sensibilidad. A las 9 épocas,
   la media con 16 segmentos va del 24,4% al 95,4% y a las 3 épocas del 1,6% al 5,3%. No se ensayaron
   perturbaciones conjuntas ni cambios en la razón entre las duraciones de las ventanas.

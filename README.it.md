@@ -45,7 +45,8 @@ manifesto elenca gli hash del codice sorgente e dei file dei risultati.
    [`docs/algorithm.md`](docs/algorithm.md)).
 2. **Risultati che separano i due controlli**: 400.000 repliche per tre scenari principali, una
    griglia di rilevamento che incrocia segmenti e finestre di contenimento e un'analisi di sensibilità
-   a un fattore alla volta ([`docs/findings.md`](docs/findings.md)). È la griglia a mostrare che la finestra domina.
+   a un fattore alla volta ([`docs/findings.md`](docs/findings.md)). La griglia mostra che l'effetto di ciascun
+   controllo dipende dal valore dell'altro.
 3. **Una verifica di riproducibilità alla portata di tutti**: un manifesto SHA-256 che lega il codice
    sorgente ai risultati numerici ([`output/hash-chain.md`](output/hash-chain.md), si veda *Integrità* più avanti).
 
@@ -149,8 +150,8 @@ dei parametri. La griglia completa (da 2 a 12 epoche, da 1 a 64 segmenti) è in
 [`output/results.json`](output/results.json); [`docs/findings.md`](docs/findings.md) riporta righe selezionate e le altre tabelle.
 
 Come leggere la griglia: in una rete piatta, fermando la propagazione dopo 2 epoche si arriva all'1,3%, al di sotto del 3,4% con 16
-segmenti con la propagazione fermata dopo 3. Dividere in 16 segmenti abbassa la media
-di circa 30 punti a 9 epoche, di 1,7 a 3 e di meno di 1 a 12, quando quasi tutti gli host sono già caduti.
+segmenti con la propagazione fermata dopo 3. Dividere in 16 segmenti abbassa di più la media a 6 epoche,
+dall'85,6% al 17,1%. Il calo è di circa 30 punti a 9 epoche, di 1,7 a 3 e di meno di 1 a 12, quando quasi tutti gli host sono già caduti.
 
 > [!NOTE]
 > Più repliche restringono l'intervallo intorno alla media simulata; non avvicinano il modello a una rete reale. Per
@@ -168,8 +169,8 @@ nove righe dell'analisi di sensibilità a un fattore alla volta (sei perturbazio
   alcun rilevatore, ritardo di risposta o fallimento dell'isolamento. "3 epoche" è l'ipotesi che qualcosa
   fermi la propagazione dopo 3 passi. Etichette come rilevamento comportamentale o EDR descrivono
   la motivazione, non un componente del modello.
-- Che i due controlli si rafforzino a vicenda: la griglia mostra che la finestra domina e che la segmentazione
-  aggiunge poco quando la finestra è già breve.
+- Che i due controlli si rafforzino a vicenda: nella griglia, ciò che uno aggiunge dipende dal valore
+  dell'altro, e con una finestra di 3 epoche la segmentazione aggiunge poco.
 - L'indipendenza dai parametri: solo l'ordinamento regge all'analisi di sensibilità. A 9 epoche
   la media con 16 segmenti va dal 24,4% al 95,4% e a 3 epoche dall'1,6% al 5,3%. Non sono state provate
   perturbazioni congiunte né variazioni del rapporto tra le durate delle finestre.

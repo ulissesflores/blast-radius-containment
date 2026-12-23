@@ -101,6 +101,10 @@ def test_picture_descriptions_and_tables_state_the_results_numbers() -> None:
     ]
     assert hw == [0.001, 0.043, 0.004]
     assert round(hm["1|2"] * 100, 1) == 1.3 and "ends at 1.3%" in t
+    drop = {w: 100 * (hm[f"1|{w}"] - hm[f"16|{w}"]) for w in (2, 3, 4, 6, 9, 12)}
+    assert max(drop, key=drop.get) == 6 and "most at 6 epochs, from 85.6% to 17.1%" in t
+    assert [round(hm[k] * 100, 1) for k in ("1|6", "16|6")] == [85.6, 17.1]
+    assert abs(drop[9] - 30) < 0.5 and round(drop[3], 1) == 1.7 and drop[12] < 1
 
 
 def test_limits_stated_in_the_readme_hold() -> None:
