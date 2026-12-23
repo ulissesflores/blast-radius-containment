@@ -30,7 +30,7 @@
       "matplotlib": "n/a",
       "platform": "macOS-26.7.5-arm64-arm-64bit-Mach-O"
     },
-    "git_commit": "7b4936405c8ef2a0881dc3e11a4c1e00780ac99a",
+    "git_commit": "ee5638b44ce82bcd27d6cc6a09b7f5b6be3ad2eb",
     "figures_sha256": {
       "fig1_blast_distribuicao.png": "5dbdb76a4cbfbf21041af656e0e05c948cf646417f325af9a2ea1e432abbfc60",
       "fig2_blast_vs_segmentos.png": "e319d621367c4072f198ed78e7da7920df069b9a55ab45887155e8dc4abeb7e5",

@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/banner-en-dark.svg">
-  <img src="assets/brand/banner-en-light.svg" alt="Blast-radius containment: in an illustrative 1,200-host model the containment window decides most of the outcome; 16 segments lose 70.1% of hosts after 9 epochs and 3.4% after 3" width="900">
+  <img src="assets/brand/banner-en-light.svg" alt="Blast-radius containment: In an illustrative 1,200-host model, 16 segments lose 70.1% of hosts when the spread runs 9 epochs and 3.4% when it stops after 3." width="900">
 </picture>
 
 **English** · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md) · [Italiano](README.it.md) · [עברית](README.he.md)
@@ -21,11 +21,10 @@
 </div>
 
 > [!IMPORTANT]
-> **Finding.** In this model the containment window carries most of the effect. On a flat
-> network, stopping the spread after 3 epochs instead of 9 takes the mean blast radius from
-> 100.0% to 5.1%; 16 segments take 9 epochs from 100.0% to 70.1% and add only 1.7 points when the
-> window is already 3 epochs (5.1% to 3.4%). The window is an assumed input, not a measured one,
-> and the model has no detector: it only stops the spread after `D` epochs.
+> **Finding.** In this illustrative model, shortening the containment window from 9 to 3 epochs lowers the mean share
+> of compromised hosts more than splitting the network into 16 segments: from 100.0% to **5.1%**, against 100.0% to
+> **70.1%**. The window is an assumed input, not a measured one, and the model has no detector: it only stops the
+> spread after `D` epochs.
 
 <p align="center">
 <picture>
@@ -37,8 +36,8 @@
 This repository is **motivated by** public reporting on the 2024 ransomware attack on Change
 Healthcare. It does not represent that network, uses none of its data and does not estimate the
 impact of that incident: it is an **illustrative** stochastic model whose parameters are all
-assumptions. What it offers is a small, deterministic and inspectable model, with every number
-regenerable from a fixed seed and listed in a hashed manifest.
+assumptions. It is a small, deterministic model that can be read in full. Its results regenerate from a fixed seed, and
+a manifest lists the hashes of the source and of the result files.
 
 ## What this contributes
 
@@ -47,7 +46,8 @@ regenerable from a fixed seed and listed in a hashed manifest.
    [`docs/algorithm.md`](docs/algorithm.md)).
 2. **Results that separate the two controls**: 400,000 replicates for three main scenarios, a
    detection grid over segments and containment windows, and a one-at-a-time sensitivity run
-   ([`docs/findings.md`](docs/findings.md)). The grid is what shows that the window dominates.
+   ([`docs/findings.md`](docs/findings.md)). The grid shows that the effect of each control
+   depends on the value of the other.
 3. **A reproducibility check anyone can run**: a SHA-256 manifest binding the source and the
    numeric results ([`output/hash-chain.md`](output/hash-chain.md); see *Integrity* below).
 
@@ -87,10 +87,10 @@ each segment draws its compromises independently, so one infected host can compr
 
 **Google Colab (no setup):** open the badge above or
 [`colab/replication.ipynb`](colab/replication.ipynb). It embeds the model and re-runs the four
-cells of the finding at 400,000 replicates with its own seeds, so the means agree with the
+cells of the finding at 400,000 replicates with seeds 513 to 516, so the means agree with the
 committed ones to about a tenth of a point, not byte for byte.
 
-**Local (Python 3.11 or newer, the pinned numpy needs it):**
+**Local (Python 3.11 or newer, the pinned NumPy needs it):**
 
 ```bash
 git clone https://github.com/ulissesflores/blast-radius-containment
@@ -119,8 +119,8 @@ docker run --rm blast-radius   # runs tests, the experiment and the provenance s
    library versions, commit, figure hashes) may differ between machines.
 
 > [!WARNING]
-> If any source file or any numeric result changes, `chain_hash` changes. A mismatch means the
-> published results no longer correspond to the published code.
+> If a source or numeric file covered by the chain changes, `chain_hash` changes. A mismatch means that at least one hashed input differs; compare the
+> individual hashes in the manifest to find which one.
 
 ## Integrity
 
@@ -128,7 +128,8 @@ docker run --rm blast-radius   # runs tests, the experiment and the provenance s
 parameters, the SHA-256 of four source files (`blast_radius.py`, `run_all.py`,
 `make_provenance.py`, `tests/test_blast_radius.py`) and the SHA-256 of two numeric outputs
 (`results.json`, `raw_replicas.jsonl`). The numeric results are bit-reproducible from the seed
-with the pinned numpy, so re-running yields the same hash. This is a **content manifest**, not a
+with the pinned NumPy, so a re-run should give the same
+hash; other line endings would change the bytes. This is a **content manifest**, not a
 proof of execution: it does not cover the README, the documents, the notebook, the Dockerfile or
 the metadata; figure hashes, platform and commit are recorded but left out of the hash because
 they vary between machines; and there is no external anchor or timestamp for the published hash.
@@ -136,7 +137,7 @@ A reader who wants an independent reference should keep a copy of the released h
 
 ## Results
 
-Four cells from the same detection grid (40,000 replicates each; seed 513):
+Four cells from the same detection grid (40,000 replicates each; master seed 513):
 
 | Mean blast radius | 9 epochs | 3 epochs |
 |---|---|---|
@@ -146,17 +147,16 @@ Four cells from the same detection grid (40,000 replicates each; seed 513):
 The 400,000-replicate runs of three of these cells give 100.0%, 70.2% and 3.5%, with 95%
 confidence half-widths of 0.001, 0.043 and 0.004 points. Those intervals describe Monte Carlo
 error of the simulated mean, conditional on the parameters; they say nothing about model or
-parameter uncertainty. The full grid (2 to 12 epochs) and the other tables are in
-[`docs/findings.md`](docs/findings.md).
+parameter uncertainty. The full grid (2 to 12 epochs, 1 to 64 segments) is in
+[`output/results.json`](output/results.json); [`docs/findings.md`](docs/findings.md) has selected rows and the other tables.
 
 Reading the grid: a flat network stopped after 2 epochs ends at 1.3%, below the 3.4% of 16
-segments stopped after 3. Segmentation matters much more when the window is long (70.1% against
-100.0% at 9 epochs) than when it is short.
+segments stopped after 3. Splitting into 16 segments lowers the mean most at 6 epochs, from
+85.6% to 17.1%. The drop is about 30 points at 9 epochs, 1.7 at 3 and less than 1 at 12, when almost every host has already fallen.
 
 > [!NOTE]
-> More replicates shrink the interval, not the mean: the mean was already accurate at small
-> samples. Changing the means requires a different model or different parameters, which is what
-> [`ROADMAP.md`](ROADMAP.md) plans (an explicit host graph).
+> More replicates narrow the interval around the simulated mean; they do not bring the model closer to a real network.
+> That takes another model or measured parameters. [`ROADMAP.md`](ROADMAP.md) plans an explicit host graph.
 
 ## What is and isn't claimed
 
@@ -170,8 +170,8 @@ nine rows of the one-at-a-time sensitivity run (six perturbations and three copi
   no detector, response delay or isolation failure. "3 epochs" is the assumption that something
   stops the spread after 3 rounds. Labels such as behavioral detection or EDR describe the
   motivation, not a component of the model.
-- That the two controls reinforce each other: the grid shows the window dominating and segmentation
-  adding little once the window is short.
+- That the two controls reinforce each other: in the grid, what one adds depends on the value of the other,
+  and with a window of 3 epochs segmentation adds little.
 - Independence from the parameters: only the ordering survives the sensitivity run. At 9 epochs the
   mean of 16 segments ranges from 24.4% to 95.4%, and at 3 epochs from 1.6% to 5.3%. Joint
   perturbations and changes of the window ratio were not run.
@@ -180,12 +180,12 @@ nine rows of the one-at-a-time sensitivity run (six perturbations and three copi
 **Known limits that need a new version** (the source and results are sealed by the manifest, see
 [ADR 4](docs/adr/0004-readme-and-brand-assets-outside-the-manifest.md)):
 
-- Fixed in this version: segment sizes are now balanced (they differ by at most one host and sum to 1,200). Version 1.0.0 used `1200 // S`, which simulated 1,184 and 1,152 hosts for 32 and 64 segments and capped those two sweep means at 98.67% and 96%; its published values were 39.0% and 15.6%, the corrected ones are 40.4% and 17.6%. The headline cells (1 and 16 segments) are bit-identical in both versions. The published version 1.0.0 contains this error; see [ERRATA.md](ERRATA.md).
 - Unequal segment sizes (when the segment count does not divide 1,200): the inter-segment pressure divides by the destination segment's complement, whereas a uniform choice among hosts outside the source segment would use the source segment's size; the difference is at most one host per segment. The outbreak starts in segment 0, which is one host larger when there is a remainder.
 - `raw_replicas.jsonl` holds three aggregated records (summary and a 50-bin histogram), not the raw
   replicates.
-- The seven tests of `tests/` check determinism, bounds and monotonicity, not the published means;
-  `assets/brand/` adds tests that lock the numbers of this README to `output/results.json`.
+- The eight tests of `tests/` check determinism, bounds and monotonicity, not the published means;
+  `assets/brand/` tests selected numbers of the English README and of the
+  pictures against `output/results.json`, and that the five editions carry the same set of numbers.
 - The heatmap cells (1 segment, 9 epochs) and (2 segments, 2 epochs) share the seed 529.
 
 ## Layout
@@ -205,13 +205,13 @@ blast-radius-containment/
 └── CITATION.cff · .zenodo.json · codemeta.json
 ```
 
-Figure file names in `output/` are in Portuguese (`fig1_blast_distribuicao.png`, ...); they are
-part of the sealed outputs and are kept as they are.
+Figure file names in `output/` are in Portuguese (`fig1_blast_distribuicao.png`, ...) and are kept as they are. The
+manifest records the figure hashes as information, outside `chain_hash`.
 
 ## Documentation
 
 - [`docs/algorithm.md`](docs/algorithm.md): model specification, pseudocode, parameters, limitations.
-- [`docs/findings.md`](docs/findings.md): full results, sensitivity, curve.
+- [`docs/findings.md`](docs/findings.md): results tables, sensitivity, curve.
 - [`output/hash-chain.md`](output/hash-chain.md): the manifest.
 - [`ROADMAP.md`](ROADMAP.md): planned v2.0 (explicit host-graph topology).
 
@@ -225,15 +225,16 @@ part of the sealed outputs and are kept as they are.
 </picture>
 
 [![ORCID](https://img.shields.io/badge/ORCID-0000--0002--6034--7765-a6ce39.svg)](https://orcid.org/0000-0002-6034-7765)
-[![Website](https://img.shields.io/badge/web-ulissesflores.com-blue.svg)](https://ulissesflores.com)
+[![Website](https://img.shields.io/badge/web-ulissesflores.com-blue.svg)](https://ulissesflores.com) ·
+[Page of this repository](https://ulissesflores.com/en/repositorios/blast-radius-containment)
 [![Lattes](https://img.shields.io/badge/Lattes-6905246706890561-green.svg)](http://lattes.cnpq.br/6905246706890561)
 
 ## Citation
 
 > [!NOTE]
-> The badge uses the **concept DOI** (`10.5281/zenodo.20769939`), which always resolves to the
-> latest version. To cite this exact release, use the **version DOI** below
-> (`10.5281/zenodo.20769940`, v1.0.0). Machine-readable metadata: [`CITATION.cff`](CITATION.cff).
+> The badge uses the **concept DOI** (`10.5281/zenodo.20769939`), which resolves to the latest archived version. The
+> **version DOI** below (`10.5281/zenodo.20769940`) is version 1.0.0, archived before the segment-size correction; to cite
+> the corrected results, give the commit as well. Machine-readable metadata: [`CITATION.cff`](CITATION.cff).
 
 ```bibtex
 @software{flores_blast_radius_containment_2026,
@@ -265,3 +266,7 @@ Code (`blast_radius.py`, `run_all.py`, `make_provenance.py`, `tests/`, `assets/b
 
 These ground the architectural idea (default-deny east-west, credential reuse); none of them
 supports a numeric value of the model.
+
+## Correction note
+
+**2026-12-22.** Version 1.0.0 computed segment sizes as `1200 // S`, so 32 and 64 segments left out 16 and 48 hosts. With the correction, the means at 9 epochs go from 39.0% to 40.4% and from 15.6% to 17.6%. The cells with 1 and 16 segments do not change. The archived version keeps the error. See [`ERRATA.md`](ERRATA.md).

@@ -17,6 +17,6 @@
 - `5d8ff91c6ae127d87a135750a88d2ae348abb7e6e58b2de04d1e4d0938178d6d`  raw_replicas.jsonl
 
 ## Informational (NOT hashed)
-- git_commit: `7b4936405c8ef2a0881dc3e11a4c1e00780ac99a`
+- git_commit: `ee5638b44ce82bcd27d6cc6a09b7f5b6be3ad2eb`
 - environment: `{'python': '3.15.3', 'numpy': 'n/a', 'matplotlib': 'n/a', 'platform': 'macOS-26.7.5-arm64-arm-64bit-Mach-O'}`
 - figure PNG hashes: see provenance.json (toolchain-dependent).

@@ -14,7 +14,7 @@ How to run
 
 Status
 ------
-Presentation checks outside the sealed chain; the results themselves are locked by ``tests/``.
+Presentation checks outside the sealed chain; the manifest hashes the numeric results.
 
 Author
 ------
@@ -77,3 +77,13 @@ def test_images_show_the_numbers() -> None:
             chart = (HERE / f"chart-{lang}-{theme}.svg").read_text(encoding="utf-8")
             for w in make_brand.WINDOWS:
                 assert make_brand.fmt(f[f"w{w}"], lang, 1) in chart
+
+
+def test_committed_images_match_the_generator(tmp_path: Path) -> None:
+    """Every committed SVG is byte-identical to what ``make_brand.py`` draws from the results."""
+    facts = make_brand.measure()
+    make_brand.fill_notes(facts)
+    names = make_brand.write_all(make_brand.SPEC, tmp_path, facts)
+    assert sorted(names) == sorted(p.name for p in HERE.glob("*.svg"))
+    for name in names:
+        assert (HERE / name).read_bytes() == (tmp_path / name).read_bytes(), name
